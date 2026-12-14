@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>페이지 사이 — 오늘의 마음에 어울리는 책</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+:root{--ink:#172b27;--muted:#71817a;--paper:#f4f2e9;--card:#fffefa;--green:#315c4c;--lime:#d6e7a5;--line:#e5e5d9;--orange:#e58b61;--shadow:0 14px 40px rgba(29,53,45,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"DM Sans","Noto Sans KR",sans-serif;line-height:1.65}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100% - 1120px)/2));background:rgba(255,254,250,.8)}
+.brand{font-size:1.08rem;font-weight:800;letter-spacing:-.04em}.brand span{color:var(--green)}
+.top-note{font-size:.8rem;color:var(--muted)}
+.hero{max-width:1120px;margin:0 auto;padding:66px 24px 42px;display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;color:var(--green);font-size:.76rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.eyebrow:before{content:"";width:24px;height:2px;background:var(--orange)}
+h1{font-size:clamp(2.6rem,6vw,5rem);line-height:1.08;letter-spacing:-.075em;margin:16px 0 18px;max-width:650px}
+h1 em{font-style:normal;color:var(--green)}
+.hero-copy{color:var(--muted);max-width:500px;font-size:1.02rem}
+.hero-art{min-height:260px;position:relative;display:grid;place-items:center}
+.sun{position:absolute;width:205px;height:205px;border-radius:50%;background:var(--lime);right:13%;top:12px}
+.book-stack{position:relative;z-index:1;transform:rotate(-8deg);width:210px;height:160px}
+.book{position:absolute;width:150px;height:190px;border:5px solid var(--card);border-radius:8px 14px 14px 8px;box-shadow:0 15px 30px #1d35251c}
+.book:after{content:"";position:absolute;left:12px;top:15px;bottom:15px;border-left:1px solid #ffffff80}
+.book.one{background:#315c4c;left:0;top:0;transform:rotate(-13deg)}
+.book.two{background:#e58b61;left:55px;top:10px;transform:rotate(9deg)}
+.book.three{background:#d6b96c;left:28px;top:-18px;transform:rotate(1deg)}
+.book-label{position:absolute;z-index:2;left:35px;top:55px;color:#fff;font-size:1.1rem;font-weight:800;line-height:1.25;transform:rotate(-1deg)}
+main{max-width:1120px;margin:0 auto;padding:0 24px 80px}
+.feature{background:var(--green);color:#fff;border-radius:24px;padding:28px 32px;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;box-shadow:var(--shadow);margin-bottom:30px;overflow:hidden;position:relative}
+.feature:after{content:"";position:absolute;width:220px;height:220px;border:1px solid #ffffff25;border-radius:50%;right:150px;top:-130px}
+.feature-kicker{font-size:.75rem;color:var(--lime);font-weight:800;letter-spacing:.12em}
+.feature h2{font-size:1.75rem;letter-spacing:-.04em;margin:6px 0 3px}
+.feature p{margin:0;color:#d6e1d9;font-size:.9rem;max-width:700px}
+.feature-meta{font-size:.8rem;color:#d6e1d9;margin-top:10px}
+.btn-light{position:relative;z-index:1;border:0;border-radius:999px;background:var(--lime);color:var(--ink);font-weight:800;padding:13px 19px;white-space:nowrap}
+.toolbar{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:22px;box-shadow:var(--shadow)}
+.search-wrap{display:flex;gap:10px;margin-bottom:17px}
+.search-wrap input{width:100%;border:1px solid var(--line);background:#f8f8f2;border-radius:12px;padding:13px 16px;outline:none}
+.search-wrap input:focus,.review-form input:focus,.review-form textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #315c4c14}
+.clear{border:0;border-radius:12px;padding:0 16px;background:#e9eee6;color:var(--green);font-weight:700}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.filter-label{font-size:.8rem;font-weight:800;color:var(--muted);width:86px}
+.chip{border:1px solid var(--line);background:#fffefa;color:#68766e;border-radius:999px;padding:7px 13px;font-size:.82rem}
+.chip.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.mood.active{background:var(--orange);border-color:var(--orange);color:#fff}
+.section-head{display:flex;align-items:end;justify-content:space-between;margin:28px 2px 16px}
+.section-head h2{font-size:1.45rem;letter-spacing:-.05em;margin:0}
+.section-head p{font-size:.82rem;color:var(--muted);margin:0}
+.book-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.book-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;min-height:230px;display:flex;flex-direction:row;align-items:stretch;gap:17px;transition:transform .2s,box-shadow .2s}
+.book-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.book-cover{position:relative;flex:0 0 112px;min-height:178px;align-self:center;overflow:hidden;border-radius:5px 11px 11px 5px;background:linear-gradient(145deg,#315c4c,#172b27);color:#fff;box-shadow:5px 7px 13px #172b2726;display:flex;flex-direction:column;justify-content:space-between;padding:13px 11px 12px;border-left:5px solid #ffffff30}.book-cover .real-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;border-radius:5px 11px 11px 5px;z-index:2}.book-cover.has-image .real-cover{display:block}.book-cover.has-image .cover-emoji,.book-cover.has-image .cover-title,.book-cover.has-image .cover-author{display:none}.book-cover:before{content:"";position:absolute;width:90px;height:90px;border:1px solid #ffffff50;border-radius:50%;right:-30px;top:28px;box-shadow:0 0 0 12px #ffffff10,0 0 0 24px #ffffff08}.book-cover:after{content:"";position:absolute;width:75px;height:75px;background:#ffffff18;border-radius:50%;left:-28px;bottom:25px}.book-cover .cover-emoji{font-size:1.6rem;position:relative;z-index:1}.book-cover .cover-title{font-size:.8rem;line-height:1.35;font-weight:800;letter-spacing:-.04em;position:relative;z-index:1;overflow-wrap:anywhere}.book-cover .cover-author{font-size:.58rem;color:#ffffffc9;position:relative;z-index:1}.book-info{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start}.card-top{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:9px}.book-card h3{font-size:1.05rem;line-height:1.35;letter-spacing:-.04em;margin:0 0 4px}.book-card .summary{font-size:.84rem;color:#68766e;margin:0 0 12px}.book-card .card-bottom{width:100%;margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}.book-card .book-emoji{display:none}
+.genre{font-size:.73rem;font-weight:800;color:var(--green);letter-spacing:.02em}
+.book-emoji{font-size:1.45rem;background:#f1f2e8;border-radius:12px;width:43px;height:43px;display:grid;place-items:center}
+.book-card h3{font-size:1.1rem;line-height:1.35;letter-spacing:-.04em;margin:0 0 4px}
+.author{font-size:.78rem;color:var(--orange);font-weight:700;margin-bottom:12px}
+.summary{font-size:.87rem;color:#68766e;margin:0 0 17px}
+.card-bottom{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tags{display:flex;gap:5px;flex-wrap:wrap}.tag{font-size:.68rem;color:#71817a;background:#f1f2e8;border-radius:6px;padding:4px 7px}
+.save-btn{border:1px solid var(--line);background:transparent;border-radius:9px;padding:6px 9px;color:var(--muted);font-size:.78rem}
+.save-btn.saved{color:#c45f4e;border-color:#efc6ba;background:#fff4f0}
+.empty{grid-column:1/-1;text-align:center;padding:50px 20px;background:var(--card);border:1px dashed var(--line);border-radius:18px;color:var(--muted)}
+.guestbook{margin-top:54px;display:grid;grid-template-columns:.8fr 1.2fr;gap:28px;background:#e9eee6;border-radius:24px;padding:30px}
+.guestbook h2{font-size:1.55rem;letter-spacing:-.05em;margin:0 0 8px}
+.guestbook-intro{color:var(--muted);font-size:.9rem}
+.review-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.review-form input,.review-form textarea{min-width:0;border:1px solid #d8dfd4;background:#fffefa;border-radius:10px;padding:11px 12px;outline:none}
+.review-form textarea{grid-column:1/-1;resize:vertical;min-height:75px}
+.review-form button{grid-column:1/-1;border:0;border-radius:10px;padding:11px;background:var(--green);color:#fff;font-weight:800}
+.review-list{display:flex;flex-direction:column;gap:10px}
+.review-item{background:#fffefa;border-radius:13px;padding:15px 17px;border-left:3px solid var(--orange)}
+.review-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:5px;font-size:.8rem}
+.review-book{font-weight:800}.review-meta{color:#89958e}.review-text{margin:0;color:#68766e;font-size:.88rem}
+footer{text-align:center;padding:26px;color:#87938b;font-size:.78rem;border-top:1px solid var(--line)}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding-top:42px}.hero-art{min-height:210px}.sun{right:25%}.feature{grid-template-columns:1fr}.btn-light{justify-self:start}.book-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.guestbook{grid-template-columns:1fr}}
+@media(max-width:560px){.book-card{padding:12px;gap:12px;min-height:205px}.book-cover{flex-basis:92px;min-height:155px;padding:10px 8px}.book-cover .cover-title{font-size:.72rem}.book-card h3{font-size:.98rem}.book-card .summary{font-size:.78rem}.book-card .card-bottom{align-items:flex-start;flex-direction:column}.topbar{padding:0 18px}.top-note{display:none}.hero,main{padding-left:18px;padding-right:18px}.hero{gap:5px}h1{font-size:2.8rem}.feature{padding:24px 21px}.feature h2{font-size:1.4rem}.toolbar{padding:15px}.filter-label{width:100%}.book-grid{grid-template-columns:1fr}.guestbook{padding:22px}.review-form{grid-template-columns:1fr}.review-form textarea,.review-form button{grid-column:auto}.section-head{align-items:start;gap:8px;flex-direction:column}}
+
+/* 편안하게 읽히는 새 디자인: 표지 이미지 없이 글 중심으로 구성 */
+:root{--ink:#263746;--muted:#73818b;--paper:#f3f7f8;--card:#ffffff;--green:#557f82;--lime:#dceceb;--line:#e3ebed;--orange:#c58b70;--shadow:0 10px 28px rgba(49,78,88,.07)}
+body{background:linear-gradient(180deg,#f6f9f9 0%,#eff5f5 100%);color:var(--ink);font-family:"Noto Sans KR","DM Sans",sans-serif;line-height:1.75}
+.topbar{background:rgba(255,255,255,.9);border-bottom-color:#e7eeee}
+.brand span{color:#648f91}
+.hero{padding-top:58px;padding-bottom:48px}
+.eyebrow{color:#648f91;letter-spacing:.14em}
+h1{color:#2d414c;line-height:1.28}
+h1 em{color:#648f91}
+.hero-copy{color:#6e7e85;line-height:1.9}
+.hero-art{filter:saturate(.72);opacity:.88}
+.feature{background:linear-gradient(115deg,#567f80,#739a99);border-radius:22px;box-shadow:0 12px 28px rgba(67,111,112,.13)}
+.btn-light{background:#edf5ef;color:#365b5b}
+.toolbar{border-radius:18px;box-shadow:0 7px 22px rgba(49,78,88,.045);border-color:#e5eded}
+.search-wrap input{background:#f8fbfb;border-color:#e0e9e9;padding:14px 17px}
+.search-wrap input:focus,.review-form input:focus,.review-form textarea:focus{border-color:#71999a;box-shadow:0 0 0 3px #71999a20}
+.clear{background:#eaf1f0;color:#557f82}
+.chip{background:#fff;border-color:#e3ebeb;color:#718087;padding:8px 14px}
+.chip.active{background:#557f82;border-color:#557f82}
+.chip.mood.active{background:#bd8c73;border-color:#bd8c73}
+.section-head h2{color:#304550}
+.book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.book-card{position:relative;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:23px 24px 19px;border:1px solid #e5eded;border-radius:17px;background:rgba(255,255,255,.94);box-shadow:0 5px 18px rgba(49,78,88,.035);transition:transform .18s ease,box-shadow .18s ease}
+.book-card:before{content:"";position:absolute;left:0;top:20px;bottom:20px;width:4px;border-radius:0 5px 5px 0;background:#b9d4d1}
+.book-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(49,78,88,.08)}
+.card-top{margin-bottom:9px;justify-content:flex-start;gap:9px}
+.genre{font-size:.75rem;color:#527f80;background:#edf5f3;border-radius:999px;padding:4px 10px;letter-spacing:0}
+.mood-note{font-size:.75rem;color:#9a806f}
+.book-card h3{font-size:1.18rem;line-height:1.5;letter-spacing:-.035em;margin:0 0 4px;color:#2e424d}
+.author{font-size:.8rem;color:#8b817a;font-weight:600;margin-bottom:12px}
+.book-card .summary{font-size:.88rem;line-height:1.8;color:#687980;margin:0 0 18px}
+.book-card .card-bottom{width:100%;align-items:center;gap:10px}
+.tags{gap:6px}
+.tag{font-size:.7rem;color:#718487;background:#f1f6f5;border-radius:999px;padding:4px 9px}
+.save-btn{white-space:nowrap;border-color:#e1e9e8;background:#fbfdfd;color:#718487;padding:7px 11px}
+.save-btn.saved{color:#b66f68;border-color:#efd6d0;background:#fff7f5}
+.guestbook{background:#e8f0ef;border-radius:22px}
+.guestbook h2{color:#304b50}
+.review-item{border-left-color:#91b4ae}
+footer{border-color:#e2ebeb}
+@media(max-width:800px){.book-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.hero{padding-top:40px}.book-grid{grid-template-columns:1fr}.book-card{padding:20px 20px 17px}.book-card h3{font-size:1.08rem}.book-card .summary{font-size:.85rem}.book-card .card-bottom{flex-direction:row;align-items:center}.tags{max-width:75%}.save-btn{font-size:.74rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* 검색창과 초기화 버튼을 항상 한 줄로 정렬 */
+.search-wrap{
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  gap:8px;
+  width:100%;
+}
+.search-wrap input{
+  flex:1 1 0;
+  min-width:0;
+  width:0;
+}
+.search-wrap .clear{
+  flex:0 0 auto;
+  white-space:nowrap;
+  padding:0 16px;
+}
+@media(max-width:560px){
+  .search-wrap{gap:6px}
+  .search-wrap input{padding:12px 10px;font-size:.88rem}
+  .search-wrap .clear{padding:0 12px;font-size:.84rem}
+}
+
+</style>
+</head>
+<body>
+<nav class="topbar"><div class="brand">페이지 <span>사이.</span></div><div class="top-note">오늘의 기분에 맞는 책을 발견하는 곳</div></nav>
+<header class="hero">
+  <div><div class="eyebrow">A LITTLE BOOK JOURNEY</div><h1>마음이 가는<br><em>페이지를 펼쳐봐.</em></h1><p class="hero-copy">무슨 책을 읽을지 고민되는 날, 지금의 기분과 취향에 어울리는 이야기를 찾아보세요. 우연히 만난 한 권이 오늘을 바꿀지도 몰라요.</p></div>
+  <div class="hero-art" aria-hidden="true"><div class="sun"></div><div class="book-stack"><div class="book one"></div><div class="book two"></div><div class="book three"></div><div class="book-label">YOUR<br>NEXT<br>CHAPTER</div></div></div>
+</header>
+<main>
+<section class="feature" aria-label="오늘의 책 추천"><div id="todayBookContainer"></div><button class="btn-light" id="randomBookBtn">다른 책 만나기 ↗</button></section>
+<section class="toolbar" aria-label="책 검색과 필터">
+  <div class="search-wrap"><input id="searchInput" type="search" placeholder="제목, 작가, 키워드로 찾아보기"><button class="clear" id="clearSearchBtn">초기화</button></div>
+  <div class="filters" id="genreFilters"><span class="filter-label">장르</span>
+    <button class="chip active" data-genre="전체">전체</button><button class="chip" data-genre="소설·문학">소설·문학</button><button class="chip" data-genre="만화">만화</button><button class="chip" data-genre="에세이">에세이</button><button class="chip" data-genre="인문·교양">인문·교양</button><button class="chip" data-genre="SF·판타지">SF·판타지</button>
+  </div>
+  <div class="filters" id="moodFilters"><span class="filter-label">읽고 싶은 순간</span>
+    <button class="chip mood active" data-mood="전체">모든 순간</button><button class="chip mood" data-mood="위로가 필요할 때">위로가 필요할 때</button><button class="chip mood" data-mood="비 오는 날">비 오는 날</button><button class="chip mood" data-mood="주말 오후">주말 오후</button><button class="chip mood" data-mood="잠들기 전">잠들기 전</button>
+  </div>
+</section>
+<div class="section-head"><h2>책장 둘러보기</h2><p id="resultCount">책을 불러오는 중...</p></div>
+<section class="book-grid" id="bookGrid" aria-label="추천 도서 목록"></section>
+<section class="guestbook">
+  <div><div class="eyebrow">READERS' NOTES</div><h2>책갈피를 남겨주세요.</h2><p class="guestbook-intro">누군가에게 추천하고 싶은 책, 오래 기억하고 싶은 문장을 짧게 기록해 보세요.</p>
+  <form class="review-form" id="reviewForm"><input id="reviewerName" placeholder="닉네임" maxlength="20" required><input id="reviewBookTitle" placeholder="책 제목" maxlength="40" required><textarea id="reviewContent" placeholder="이 책을 추천하는 이유를 적어주세요." maxlength="200" required></textarea><button type="submit">내 책갈피 등록하기</button></form></div>
+  <div><div class="section-head" style="margin:0 0 14px"><h2 style="font-size:1.15rem">독자들의 기록</h2></div><div class="review-list" id="reviewList"></div></div>
+</section>
+</main>
+<footer>페이지 사이. · 책과 마음이 만나는 작은 공간</footer>
+<script>
+const books = [
+      {
+        title: "말하고 싶은 비밀",
+        author: "사쿠라 이이요",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "설레는 교환일기",
+        emoji: "💌",
+        moods: ["잠들기 전", "위로가 필요할 때"],
+        summary: "교환 일기를 주고받으며 서로의 속마음과 비밀을 조금씩 알아가는 청춘 로맨스 시리즈."
+      },
+      {
+        title: "나미야 잡화점의 기적",
+        author: "히가시노 게이고",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "따뜻한 미스터리",
+        emoji: "📮",
+        moods: ["비 오는 날", "주말 오후"],
+        summary: "시간과 고민이 교차하는 오래된 잡화점에서 편지를 매개로 이어지는 사람들의 따뜻한 이야기."
+      },
+      {
+        title: "불편한 편의점",
+        author: "김호연",
+        origin: "한국 소설",
+        genre: "소설·문학",
+        atmosphere: "다정한 온기",
+        emoji: "🏪",
+        moods: ["위로가 필요할 때", "주말 오후"],
+        summary: "동네 작은 편의점에 모인 사람들의 사연과 연대가 잔잔한 위로를 전하는 한국 소설."
+      },
+      {
+        title: "너의 췌장을 먹고 싶어",
+        author: "스미노 요루",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "애틋한 청춘",
+        emoji: "🌸",
+        moods: ["비 오는 날", "잠들기 전"],
+        summary: "정반대의 성격을 지닌 두 고등학생이 함께 보낸 시간 속에서 진짜 마음을 깨닫는 이야기."
+      },
+      {
+        title: "어서 오세요, 휴남동 서점입니다",
+        author: "황보름",
+        origin: "한국 소설",
+        genre: "소설·문학",
+        atmosphere: "조용한 쉼표",
+        emoji: "☕",
+        moods: ["위로가 필요할 때", "주말 오후"],
+        summary: "지친 일상에서 한 걸음 물러선 사람들이 동네 서점에 모여 각자의 속도로 삶을 회복하는 소설."
+      },
+      {
+        title: "오늘 밤, 세계에서 이 사랑이 사라진다 해도",
+        author: "이치조 미사키",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "순수한 여운",
+        emoji: "🌙",
+        moods: ["잠들기 전", "비 오는 날"],
+        summary: "자고 일어나면 전날의 기억이 사라지는 소녀와 그녀를 위해 매일 기록을 남기는 소년의 이야기."
+      },
+      {
+        title: "모순",
+        author: "양귀자",
+        origin: "한국 소설",
+        genre: "소설·문학",
+        atmosphere: "현실적 공감",
+        emoji: "🪞",
+        moods: ["비 오는 날", "주말 오후"],
+        summary: "삶과 사랑의 엇갈린 선택 앞에서 스스로의 길을 찾아가는 한 여성의 깊은 성장 소설."
+      },
+      {
+        title: "고양이가 사라진다면 세상에서 고양이가 사라져도",
+        author: "가와무라 겐키",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "담담한 사유",
+        emoji: "🐈",
+        moods: ["잠들기 전", "위로가 필요할 때"],
+        summary: "하루의 수명을 늘리는 대가로 소중한 것을 하나씩 지워가며 삶의 가치를 되묻는 이야기."
+      },
+      {
+        title: "아몬드",
+        author: "손원평",
+        origin: "한국 소설",
+        genre: "소설·문학",
+        atmosphere: "담담한 울림",
+        emoji: "🌰",
+        moods: ["주말 오후", "위로가 필요할 때"],
+        summary: "감정을 느끼지 못하는 소년과 상처 입은 또 다른 소년이 만나 서로를 이해해 가는 성장 소설."
+      },
+      {
+        title: "구의 증명",
+        author: "최진영",
+        origin: "한국 소설",
+        genre: "소설·문학",
+        atmosphere: "서정적 몰입",
+        emoji: "🌊",
+        moods: ["비 오는 날", "잠들기 전"],
+        summary: "사랑과 상실의 순간을 시적이고 치밀한 문장으로 그려낸 한국 문학 작품."
+      },
+      {
+        title: "82년생 김지영",
+        author: "조남주",
+        origin: "한국 소설",
+        genre: "소설·문학",
+        atmosphere: "담담한 현실",
+        emoji: "📖",
+        moods: ["위로가 필요할 때", "주말 오후"],
+        summary: "한 인물의 일생을 따라가며 일상 속에 스며든 세대의 기억과 삶의 무게를 비춘 한국 소설."
+      },
+      {
+        title: "파친코",
+        author: "이민진",
+        origin: "한국 디아스포라 소설",
+        genre: "소설·문학",
+        atmosphere: "묵직한 대서사",
+        emoji: "⚓",
+        moods: ["주말 오후", "비 오는 날"],
+        summary: "낯선 땅에서 뿌리를 내리고 버텨온 한 가족의 수십 년에 걸친 연대와 삶의 기록."
+      },
+      {
+        title: "채식주의자",
+        author: "한강",
+        origin: "한국 소설",
+        genre: "소설·문학",
+        atmosphere: "강렬한 시적 문장",
+        emoji: "🌿",
+        moods: ["비 오는 날", "잠들기 전"],
+        summary: "폭력과 억압에 맞서는 한 인물의 내면을 선명하고 시적인 문장으로 그려낸 한국 소설."
+      },
+      {
+        title: "시선으로부터,",
+        author: "정세랑",
+        origin: "한국 소설",
+        genre: "소설·문학",
+        atmosphere: "따뜻한 연대",
+        emoji: "☀️",
+        moods: ["위로가 필요할 때", "주말 오후"],
+        summary: "한 가족의 제사를 계기로 모여 서로의 삶을 다정하게 마주하고 이어가는 이야기."
+      },
+      {
+        title: "노르웨이의 숲",
+        author: "무라카미 하루키",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "쓸쓸한 청춘",
+        emoji: "🍂",
+        moods: ["비 오는 날", "잠들기 전"],
+        summary: "상실과 사랑, 성장의 문턱을 지나며 어른이 되어가는 청춘들의 시간을 담은 일본 소설."
+      },
+      {
+        title: "설국",
+        author: "가와바타 야스나리",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "고요한 설경",
+        emoji: "❄️",
+        moods: ["잠들기 전", "비 오는 날"],
+        summary: "하얀 눈이 덮인 산골 마을을 배경으로 덧없고 순수한 감정의 결을 섬세하게 그려낸 고전."
+      },
+      {
+        title: "기억을 지우는 가게",
+        author: "다카하시 히로키",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "잔잔한 판타지",
+        emoji: "🕰️",
+        moods: ["잠들기 전", "위로가 필요할 때"],
+        summary: "괴로운 기억을 지울 수 있는 신비한 가게를 찾은 사람들이 기억의 의미를 다시 깨닫는 이야기."
+      },
+      {
+        title: "스즈메의 문단속",
+        author: "신카이 마코토",
+        origin: "일본 소설",
+        genre: "SF·판타지",
+        atmosphere: "찬란한 여정",
+        emoji: "🚪",
+        moods: ["주말 오후", "위로가 필요할 때"],
+        summary: "일본 곳곳의 문을 닫으러 떠나는 소녀가 수많은 만남과 작별 속에서 앞으로 나아가는 이야기."
+      },
+      {
+        title: "우리가 빛의 속도로 갈 수 없다면",
+        author: "김초엽",
+        origin: "한국 SF 소설",
+        genre: "SF·판타지",
+        atmosphere: "서정적인 상상",
+        emoji: "🚀",
+        moods: ["비 오는 날", "주말 오후"],
+        summary: "과학 기술과 우주적 배경 속에서도 끝내 서로를 아끼는 마음을 담아낸 한국 SF 단편집."
+      },
+      {
+        title: "달러구트 꿈 백화점",
+        author: "이미예",
+        origin: "한국 판타지 소설",
+        genre: "SF·판타지",
+        atmosphere: "포근한 판타지",
+        emoji: "💤",
+        moods: ["잠들기 전", "위로가 필요할 때"],
+        summary: "잠들어야만 갈 수 있는 신비한 마을에서 꿈을 사고파는 따뜻하고 상상력 넘치는 이야기."
+      },
+      {
+        title: "슬램덩크",
+        author: "이노우에 다케히코",
+        origin: "일본 만화",
+        genre: "만화",
+        atmosphere: "뜨거운 청춘 열정",
+        emoji: "🏀",
+        moods: ["주말 오후", "위로가 필요할 때"],
+        summary: "농구 초보자 강백호가 팀원들과 땀 흘리며 성장해 가는 스포츠 만화의 전설적인 명작."
+      },
+      {
+        title: "나츠메 우인장",
+        author: "미도리카와 유키",
+        origin: "일본 만화",
+        genre: "만화",
+        atmosphere: "숲과 요괴의 온기",
+        emoji: "🦊",
+        moods: ["비 오는 날", "잠들기 전"],
+        summary: "요괴를 보는 소년 나츠메가 할머니의 유품 우인장을 통해 요괴들과 마음을 나누는 치유 만화."
+      },
+      {
+        title: "요츠바랑!",
+        author: "아즈마 기요히코",
+        origin: "일본 만화",
+        genre: "만화",
+        atmosphere: "천진난만한 일상",
+        emoji: "🍀",
+        moods: ["주말 오후", "위로가 필요할 때"],
+        summary: "모든 것이 새롭고 신기한 다섯 살 소녀 요츠바의 시선으로 일상의 기쁨을 비추는 만화."
+      },
+      {
+        title: "장송의 프리렌",
+        author: "야마다 카네히토 · 아베 츠카사",
+        origin: "일본 만화",
+        genre: "만화",
+        atmosphere: "서정적인 시간 여행",
+        emoji: "✨",
+        moods: ["잠들기 전", "비 오는 날"],
+        summary: "마왕을 물리친 뒤 인간들의 짧은 시간을 뒤늦게 이해해 가는 엘프 마법사의 잔잔한 여정."
+      },
+      {
+        title: "원피스",
+        author: "오다 에이이치로",
+        origin: "일본 만화",
+        genre: "만화",
+        atmosphere: "대모험과 동료애",
+        emoji: "🏴‍☠️",
+        moods: ["주말 오후"],
+        summary: "바다를 건너며 꿈과 자유, 동료와의 의리를 쌓아가는 루피와 밀짚모자 일당의 대모험 만화."
+      },
+      {
+        title: "은하철도 999",
+        author: "마쓰모토 레이지",
+        origin: "일본 만화",
+        genre: "만화",
+        atmosphere: "별빛과 노스탤지어",
+        emoji: "🚂",
+        moods: ["잠들기 전", "비 오는 날"],
+        summary: "우주 열차를 타고 별들을 여행하며 소년 철이가 삶과 인간의 의미를 배워가는 고전 만화."
+      },
+      {
+        title: "하이큐!!",
+        author: "후루다테 하루이치",
+        origin: "일본 만화",
+        genre: "만화",
+        atmosphere: "함께 뛰는 코트",
+        emoji: "🏐",
+        moods: ["주말 오후", "위로가 필요할 때"],
+        summary: "작은 키의 소년 히나타가 배구 코트 위에서 동료들과 호흡을 맞추며 날아오르는 성장 만화."
+      },
+      {
+        title: "바다가 들린다",
+        author: "히무로 사에코 · 콘도 요시후미",
+        origin: "일본 소설·만화 감성",
+        genre: "만화",
+        atmosphere: "푸른 바다의 여름",
+        emoji: "🌊",
+        moods: ["주말 오후", "비 오는 날"],
+        summary: "도쿄에서 전학 온 소녀와 두 친구 사이에 흐르는 미묘하고 청량한 청춘의 공기."
+      },
+      {
+        title: "마스터 키튼",
+        author: "우라사와 나오키 · 가쓰시카 호쿠세이",
+        origin: "일본 만화",
+        genre: "만화",
+        atmosphere: "지적인 모험",
+        emoji: "🧭",
+        moods: ["주말 오후"],
+        summary: "고고학자이자 보험 조사원인 키튼이 세계 각지의 역사와 사람을 만나며 사건을 푸는 만화."
+      },
+      {
+        title: "이토 준지 단편선",
+        author: "이토 준지",
+        origin: "일본 만화",
+        genre: "만화",
+        atmosphere: "기묘한 몰입",
+        emoji: "🌀",
+        moods: ["잠들기 전", "비 오는 날"],
+        summary: "일상 속 기이한 상상력과 정밀한 펜 선이 어우러진 일본 대표 호러·기담 단편 모음."
+      },
+      {
+        title: "여행의 이유",
+        author: "김영하",
+        origin: "한국 에세이",
+        genre: "에세이",
+        atmosphere: "차분한 사유",
+        emoji: "🧳",
+        moods: ["주말 오후", "비 오는 날"],
+        summary: "우리가 왜 떠나고 어디로 향하는지, 여행과 삶의 틈새를 깊이 있게 들여다본 산문집."
+      },
+      {
+        title: "운다고 달라지는 일은 아무것도 없겠지만",
+        author: "박준",
+        origin: "한국 에세이",
+        genre: "에세이",
+        atmosphere: "섬세한 위로",
+        emoji: "🍃",
+        moods: ["위로가 필요할 때", "잠들기 전"],
+        summary: "일상에서 건져 올린 짧은 산문들이 지친 마음에 조용히 스며드는 에세이."
+      },
+      {
+        title: "나는 메트로폴리탄 미술관의 경비원입니다",
+        author: "패트릭 브링리",
+        origin: "해외 에세이",
+        genre: "에세이",
+        atmosphere: "잔잔한 치유",
+        emoji: "🖼️",
+        moods: ["위로가 필요할 때", "주말 오후"],
+        summary: "미술관 경비원으로 일하며 수많은 명작 속에서 마음의 평온을 찾아간 진솔한 에세이."
+      },
+      {
+        title: "아무튼, 서점",
+        author: "정지음",
+        origin: "한국 에세이",
+        genre: "에세이",
+        atmosphere: "책 냄새 가득한 일상",
+        emoji: "📚",
+        moods: ["주말 오후", "비 오는 날"],
+        summary: "작은 동네 책방을 지키며 겪은 소소한 에피소드와 책에 대한 애정을 담은 에세이."
+      },
+      {
+        title: "월든",
+        author: "헨리 데이비드 소로우",
+        origin: "고전 에세이",
+        genre: "인문·교양",
+        atmosphere: "자연과 고요",
+        emoji: "🌲",
+        moods: ["비 오는 날", "위로가 필요할 때"],
+        summary: "숲과 나무 곁에서 단순한 삶을 살며 자연과 함께하는 시간의 의미를 기록한 고전."
+      },
+      {
+        title: "코스모스",
+        author: "칼 세이건",
+        origin: "과학 교양",
+        genre: "인문·교양",
+        atmosphere: "경이로운 시선",
+        emoji: "🪐",
+        moods: ["주말 오후", "잠들기 전"],
+        summary: "광활한 밤하늘과 별의 역사를 따라가며 인간 존재와 과학의 아름다움을 전하는 교양서."
+      },
+      {
+        title: "사피엔스",
+        author: "유발 하라리",
+        origin: "역사·인문 교양",
+        genre: "인문·교양",
+        atmosphere: "넓은 시야",
+        emoji: "🌍",
+        moods: ["주말 오후"],
+        summary: "인류의 기원과 문명의 흐름을 거시적인 시선으로 풀어낸 대표 인문 교양서."
+      },
+      {
+        title: "어린 왕자",
+        author: "앙투안 드 생텍쥐페리",
+        origin: "고전 문학",
+        genre: "소설·문학",
+        atmosphere: "순수한 여운",
+        emoji: "🌹",
+        moods: ["위로가 필요할 때", "잠들기 전"],
+        summary: "사막에서 만난 어린 왕자의 이야기를 통해 가장 소중한 것은 눈에 보이지 않는다고 전하는 고전."
+      },
+      {
+        title: "키친",
+        author: "요시모토 바나나",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "따뜻한 부엌의 불빛",
+        emoji: "🍳",
+        moods: ["위로가 필요할 때", "잠들기 전"],
+        summary: "소중한 사람을 잃은 두 청춘이 부엌의 온기 속에서 서로를 지탱하며 살아가는 일본 소설."
+      },
+      {
+        title: "도쿄 타워",
+        author: "릴리 프랭키",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "뭉클한 가족애",
+        emoji: "🗼",
+        moods: ["비 오는 날", "위로가 필요할 때"],
+        summary: "어머니의 깊은 사랑과 청춘의 방황을 섬세하게 담아낸 일본의 대표적인 성장·가족 소설."
+      },
+      {
+        title: "1Q84",
+        author: "무라카미 하루키",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "몽환적 미스터리",
+        emoji: "🌓",
+        moods: ["잠들기 전", "비 오는 날"],
+        summary: "현실과 겹쳐진 또 다른 세계에서 두 인물이 서로를 찾아가는 장편 판타지·문학 소설."
+      },
+      {
+        title: "해변의 카프카",
+        author: "무라카미 하루키",
+        origin: "일본 소설",
+        genre: "소설·문학",
+        atmosphere: "숲과 길 위의 여정",
+        emoji: "🐈‍⬛",
+        moods: ["주말 오후", "잠들기 전"],
+        summary: "열다섯 소년 다무라 카프카가 집을 떠나 숲과 바다가 어우러진 세계를 여행하는 장편 소설."
+      },
+      {
+        title: "연금술사",
+        author: "파울루 코엘료",
+        origin: "세계 우화 문학",
+        genre: "소설·문학",
+        atmosphere: "용기와 꿈",
+        emoji: "🏜️",
+        moods: ["위로가 필요할 때", "주말 오후"],
+        summary: "자신의 보물을 찾아 떠난 양치기 소년 산티아고의 여정을 그린 세계적인 우화 소설."
+      },
+      {
+        title: "이방인",
+        author: "알베르 카뮈",
+        origin: "세계 고전 문학",
+        genre: "소설·문학",
+        atmosphere: "강렬한 햇살과 사유",
+        emoji: "🌞",
+        moods: ["주말 오후", "비 오는 날"],
+        summary: "눈부신 태양 아래 무심한 시선으로 세상을 바라보는 뫼르소를 통해 존재를 묻는 고전 소설."
+      },
+      {
+        title: "지구 끝의 온실",
+        author: "김초엽",
+        origin: "한국 SF 소설",
+        genre: "SF·판타지",
+        atmosphere: "초록빛 희망",
+        emoji: "🌱",
+        moods: ["비 오는 날", "위로가 필요할 때"],
+        summary: "재난 이후 폐허 속에서도 피어나는 식물과 연대의 힘을 따뜻하게 그린 한국 SF 장편."
+      },
+      {
+        title: "프로젝트 헤일메리",
+        author: "앤디 위어",
+        origin: "해외 SF 소설",
+        genre: "SF·판타지",
+        atmosphere: "우주와 과학의 우정",
+        emoji: "🛸",
+        moods: ["주말 오후"],
+        summary: "기억을 잃은 채 우주선에 홀로 남겨진 과학자가 미지의 존재와 힘을 합쳐 지구를 구하는 SF."
+      },
+      {
+        title: "모모",
+        author: "미하엘 엔데",
+        origin: "판타지 우화",
+        genre: "SF·판타지",
+        atmosphere: "시간의 소중함",
+        emoji: "⏳",
+        moods: ["위로가 필요할 때", "잠들기 전"],
+        summary: "사람들의 시간을 훔치는 회색 신사들에 맞서 진짜 시간의 의미를 지켜내는 소녀 모모의 이야기."
+      },
+      {
+        title: "총, 균, 쇠",
+        author: "재레드 다이아몬드",
+        origin: "역사·과학 교양",
+        genre: "인문·교양",
+        atmosphere: "지리와 문명의 차이",
+        emoji: "🗺️",
+        moods: ["주말 오후"],
+        summary: "환경과 지리적 조건이 인류 문명의 발전 속도에 어떤 영향을 미쳤는지 탐구한 교양서."
+      },
+      {
+        title: "데미안",
+        author: "헤르만 헤세",
+        origin: "성장 문학 고전",
+        genre: "소설·문학",
+        atmosphere: "내면의 목소리",
+        emoji: "🦅",
+        moods: ["비 오는 날", "잠들기 전"],
+        summary: "빛과 어둠의 경계에서 스스로의 세계를 깨우쳐 가는 싱클레어와 데미안의 성장 소설."
+      },
+      {
+        title: "고백",
+        author: "미나토 가나에",
+        origin: "일본 미스터리 소설",
+        genre: "소설·문학",
+        atmosphere: "서늘한 반전",
+        emoji: "🎙️",
+        moods: ["비 오는 날", "잠들기 전"],
+        summary: "학급 교실의 고백을 시작으로 여러 인물의 시선이 교차하며 진실을 드러내는 일본 미스터리."
+      }
+    ];
+
+let selectedGenre = "전체";
+let selectedMood = "전체";
+let searchQuery = "";
+let currentTodayIndex = new Date().getDate() % books.length;
+const savedBooks = new Set(JSON.parse(localStorage.getItem("page-between-favorites") || "[]"));
+
+function renderTodayBook(index) {
+  const book = books[index];
+  document.getElementById("todayBookContainer").innerHTML = `
+    <div class="feature-kicker">TODAY'S PICK · ${book.emoji} ${book.atmosphere}</div>
+    <h2>${book.title}</h2>
+    <p>${book.summary}</p>
+    <div class="feature-meta">${book.author} · ${book.origin} · ${book.genre}</div>`;
+}
+document.getElementById("randomBookBtn").addEventListener("click", () => {
+  let next = Math.floor(Math.random() * books.length);
+  if (books.length > 1 && next === currentTodayIndex) next = (next + 1) % books.length;
+  currentTodayIndex = next;
+  renderTodayBook(next);
+});
+
+function renderBooks() {
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = books.filter(book => {
+    const genreMatch = selectedGenre === "전체" || book.genre === selectedGenre;
+    const moodMatch = selectedMood === "전체" || book.moods.includes(selectedMood);
+    const searchMatch = !q || [book.title,book.author,book.origin,book.genre,book.atmosphere,book.summary,...book.moods].some(v => v.toLowerCase().includes(q));
+    return genreMatch && moodMatch && searchMatch;
+  });
+  document.getElementById("resultCount").textContent = `총 ${filtered.length}권`;
+  const grid = document.getElementById("bookGrid");
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty">조건에 맞는 책을 찾지 못했어요.<br>검색어나 필터를 바꿔보세요.</div>`;
+    return;
+  }
+  grid.innerHTML = filtered.map(book => {
+    const saved = savedBooks.has(book.title);
+    return `<article class="book-card">
+      <div class="card-top"><span class="genre">${book.genre}</span><span class="mood-note">${book.atmosphere}</span></div>
+      <h3>${book.title}</h3>
+      <div class="author">${book.author} · ${book.origin}</div>
+      <p class="summary">${book.summary}</p>
+      <div class="card-bottom"><div class="tags">${book.moods.map(m => `<span class="tag">${m}</span>`).join("")}</div>
+      <button class="save-btn ${saved ? "saved" : ""}" data-save="${encodeURIComponent(book.title)}">${saved ? "♥ 저장됨" : "♡ 저장"}</button></div>
+    </article>`;
+  }).join("");
+}
+document.getElementById("bookGrid").addEventListener("click", e => {
+  const btn = e.target.closest("[data-save]");
+  if (!btn) return;
+  const title = decodeURIComponent(btn.dataset.save);
+  if (savedBooks.has(title)) savedBooks.delete(title); else savedBooks.add(title);
+  localStorage.setItem("page-between-favorites", JSON.stringify([...savedBooks]));
+  renderBooks();
+});
+document.getElementById("searchInput").addEventListener("input", e => { searchQuery = e.target.value; renderBooks(); });
+document.getElementById("clearSearchBtn").addEventListener("click", () => {
+  document.getElementById("searchInput").value = ""; searchQuery = ""; renderBooks();
+});
+document.querySelectorAll("#genreFilters [data-genre]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("#genreFilters [data-genre]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active"); selectedGenre = btn.dataset.genre; renderBooks();
+}));
+document.querySelectorAll("#moodFilters [data-mood]").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll("#moodFilters [data-mood]").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active"); selectedMood = btn.dataset.mood; renderBooks();
+}));
+
+const STORAGE_KEY = "page-between-reviews-v1";
+const defaultReviews = [
+  {name:"페이지지기",book:"나미야 잡화점의 기적",content:"책을 덮고 나서도 누군가의 고민을 함께 생각하게 되는 따뜻한 이야기예요.",date:"처음 남긴 기록"},
+  {name:"초록책갈피",book:"아몬드",content:"서로를 이해하는 일이 얼마나 큰 용기인지 생각하게 됐어요.",date:"처음 남긴 기록"}
+];
+function loadReviews() {
+  try { const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)); return Array.isArray(saved) ? saved : defaultReviews; }
+  catch { return defaultReviews; }
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function renderReviews() {
+  document.getElementById("reviewList").innerHTML = loadReviews().map(r => `
+    <article class="review-item"><div class="review-head"><span class="review-book">『${escapeHtml(r.book)}』</span><span class="review-meta">${escapeHtml(r.name)} · ${escapeHtml(r.date)}</span></div>
+    <p class="review-text">${escapeHtml(r.content)}</p></article>`).join("");
+}
+document.getElementById("reviewForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("reviewerName").value.trim();
+  const book = document.getElementById("reviewBookTitle").value.trim();
+  const content = document.getElementById("reviewContent").value.trim();
+  if (!name || !book || !content) return;
+  const now = new Date();
+  const date = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,"0")}.${String(now.getDate()).padStart(2,"0")}`;
+  const reviews = loadReviews();
+  reviews.unshift({name,book,content,date});
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews));
+  e.target.reset(); renderReviews();
+});
+renderTodayBook(currentTodayIndex);
+renderBooks();
+renderReviews();
+</script>
+</body>
+</html>
